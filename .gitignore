@@ -1,4 +1,6 @@
 python-server/.venv/
+python-server/.env
+
 client/node_modules/
 __pycache__/
 *.pyc
