@@ -1,43 +1,111 @@
-# Interview Practice Partner
+Interview Studio – AI Interview Practice Agent
 
-Voice-first mock interview coach using Groq for interviewer logic. Frontend handles speech capture (browser Speech Recognition API) and speaks replies with browser TTS. Backend options: Python FastAPI (recommended) or the existing Node server.
+Interview Studio is a voice-enabled AI agent that conducts realistic mock interviews. It adapts to the user’s role and experience level, asks follow-up questions, gives feedback, and provides a final evaluation. The system is built with a lightweight but effective full-stack architecture using React, Node.js, and Groq’s LLM.
 
-## Prerequisites
-- Node 18+ for frontend
-- Python 3.10+ for FastAPI backend
-- API key: `GROQ_API_KEY`
-- Modern Chromium-based browser for speech recognition + TTS (desktop Chrome/Edge work best).
 
-## Backend (Python, recommended)
-```bash
-cd python-server
-cp .env.example .env   # add GROQ_API_KEY (and optional GROQ_MODEL)
-python -m venv .venv && .venv/Scripts/activate  # Windows PowerShell
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 4000 --reload
-```
 
-## Backend (Node, fallback)
-```bash
-cd server
-cp .env.example .env   # add GROQ_API_KEY
-npm install
-npm run dev            # port 4000
-```
+⚙️ Setup Instructions:
 
-## Frontend
-```bash
+1. Clone and Install
+git clone <your-repo-url>
+cd interview-studio
+
+2. Frontend Setup
 cd client
 npm install
-npm run dev            # proxies /api to http://localhost:4000
-```
 
-## How it works
-- Browser captures your spoken answer via the Speech Recognition API (or you can type).
-- Transcript + recent chat history go to `/api/interview`, which calls Groq (`llama-3.1-70b-versatile` by default) for realistic interviewer follow-ups (greet ? tell me about yourself ? behavioral/technical with feedback ? evaluation).
-- Replies are spoken back with the browser Speech Synthesis API and shown as text.
 
-## Production notes
-- Set `VITE_API_BASE` in the client build if your API is on a different origin.
-- For Python: deploy with `uvicorn`/`gunicorn` behind a reverse proxy; keep `PORT=4000` or update Vite proxy.
-- Browser speech APIs are client-side; ensure HTTPS in production so mic permissions work smoothly.
+Create .env:
+
+VITE_API_BASE=http://localhost:4000
+
+
+Run:
+
+npm run dev
+
+
+Frontend runs at:
+➡️ http://localhost:5173
+
+3. Backend Setup
+cd server
+npm install
+
+
+Create .env:
+
+GROQ_API_KEY=your_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+PORT=4000
+
+
+Run:
+
+npm run dev
+
+
+Backend runs at:
+➡️ http://localhost:4000
+
+
+
+
+🏗️ Architecture Notes:
+
+1) Frontend (React + TypeScript + Web Speech API)
+
+  Handles UI, role configuration, message history, and agent states.
+
+  Uses SpeechRecognition for real-time voice transcription.
+
+  Uses SpeechSynthesis for bot voice replies.
+
+  Maintains a simple agent loop: listening → thinking → speaking → idle.
+
+2)Backend (Node.js + Express + Groq LLM)
+
+  Receives transcripts and recent conversation messages.
+
+  Applies a structured system prompt ensuring:
+
+    Greeting
+
+    “Tell me about yourself”
+
+    Follow-up questions
+
+    Feedback
+
+    Closing evaluation
+
+  Uses Groq’s OpenAI-compatible API for fast LLM responses.
+
+3)Conversation Memory
+
+  Last 8 messages are preserved to maintain context.
+
+
+  
+
+🧠 Design Decisions:
+
+1. Voice-First Approach
+
+Using the native Web Speech API eliminates external STT/TTS dependencies, reducing latency and cost.
+
+2. Groq LLM for Speed
+
+Groq’s models provide extremely fast inference, improving interview flow and reducing awkward pauses.
+
+3. Lightweight State Machine
+
+States (idle/listening/thinking/speaking) make the agent feel responsive and reduce UI confusion.
+
+4. Controlled Prompting
+
+A strict system prompt ensures consistent interview structure, tone, and feedback style.
+
+5. Minimal Memory Window
+
+Keeping only the last 8 messages reduces noise while preserving enough context for follow-ups.
